@@ -61,54 +61,70 @@ export default async function SearchPage({ searchParams }: Props) {
     const target = same.length === 1 ? same[0] : exact.length === 1 ? exact[0] : null;
     if (target) redirect(`/b/${target.id}${looksLikeDomain(query) ? "" : siteParam}`);
   }
+  if (!failed && cq && categories.length === 1) redirect(`/c/${categories[0].key}${siteParam}`);
+  const notFound = Boolean(query) && !failed && exact.length === 0;
 
   return (
     <>
-      <div style={{ marginTop: "2.5rem" }}><SearchBox defaultValue={query} /></div>
+      {!notFound && <div style={{ marginTop: "2.5rem" }}><SearchBox defaultValue={query} /></div>}
       {failed ? <Problem error={failed} /> : null}
 
-      {query && !failed && (
+      {notFound && (
+        <section aria-labelledby="result" style={{ marginTop: "2.5rem" }}>
+          <h1 id="result" style={{ fontSize: "1.75rem" }}>{query}, AI 답변에서 아직 이름을 찾지 못했어요</h1>
+          <p className="lead measure">GenRank.com이 매주 AI 6곳에 묻는 질문의 답변에서 &ldquo;{query}&rdquo;{looksLikeDomain(query) ? " 사이트로 등록된 브랜드" : ""}가 한 번도 나오지 않았어요. 그래서 이 이름의 기록 대신, 같은 분야에서 AI가 누구를 꺼내는지와 우리 사이트가 AI에게 열려 있는지를 보여 드려요.</p>
+          <form className="search stack" action="/search" style={{ marginTop: "1.5rem" }}>
+            <input type="hidden" name="q" value={query} />
+            <label htmlFor="cq">어떤 분야인가요?</label>
+            <input id="cq" name="cq" defaultValue={cq} placeholder="예: 커피, 헬스장, 야구, 화장품" minLength={2} maxLength={100} required autoComplete="off" />
+            <label htmlFor="site">우리 사이트 주소 (있으면)</label>
+            <input id="site" name="site" defaultValue={host ?? ""} placeholder="example.com" maxLength={200} autoComplete="off" />
+            <button type="submit">이 분야로 진단하기</button>
+          </form>
+        </section>
+      )}
+
+      {!notFound && query && !failed && (
         <section className="section" aria-labelledby="brands">
-          <h2 id="brands" style={{ marginBottom: "0.75rem" }}>{exact.length ? `어느 것을 진단할까요? ${exact.length}개를 찾았어요` : `지수에서 "${query}" 이름을 찾지 못했어요`}</h2>
-          {exact.length ? (
-            <EntityList items={exact} />
-          ) : (
-            <p>
-              AI 서비스 6곳의 답변에 아직 잡히지 않았을 수 있어요. 아래 분야로 보기에서 우리 상품이 속한 분야를 고르면, 그 분야에서 AI가 누구를 추천하는지와 우리가 할 일을 보여 드려요.
-            </p>
+          <h2 id="brands" style={{ marginBottom: "0.75rem" }}>{`어느 것을 진단할까요? ${exact.length}개를 찾았어요`}</h2>
+          <EntityList items={exact} />
+        </section>
+      )}
+
+      {(cq || !notFound) && (
+        <section className="section" aria-labelledby="cats">
+          <h2 id="cats" style={{ marginBottom: "0.75rem" }}>{cq ? `"${cq}"에 맞는 분야를 골라 주세요` : "분야로 보기"}</h2>
+          {!notFound && (
+            <form className="search" action="/search">
+              <input type="hidden" name="q" value={query} />
+              {host && <input type="hidden" name="site" value={host} />}
+              <label htmlFor="cq2" style={{ position: "absolute", left: "-9999px" }}>분야 이름</label>
+              <input id="cq2" name="cq" defaultValue={cq} placeholder="예: 커피, 헬스장, 야구, 화장품" minLength={2} maxLength={100} required autoComplete="off" />
+              <button type="submit">분야 찾기</button>
+            </form>
           )}
-          {similar.length > 0 && (
-            <details style={{ marginTop: "1rem" }}>
-              <summary className="note" style={{ cursor: "pointer" }}>이름이 비슷한 다른 곳 {similar.length}개</summary>
-              <EntityList items={similar} />
-            </details>
+          {categories.length > 0 ? (
+            <ul className="list">
+              {categories.map((c) => (
+                <li key={c.key}>
+                  <Link href={`/c/${c.key}${siteParam}`}><strong style={{ fontWeight: 500 }}>{c.name_ko}</strong></Link>
+                  <br />
+                  <span className="note">질문 {c.questions}개, 브랜드 {c.brands.toLocaleString()}곳. 지금 많이 나오는 곳: {c.leaders.map((l) => l.name).join(", ")}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            cq && !failed && <p className="note">맞는 분야를 찾지 못했어요. 더 넓은 말(예: 굿즈 대신 스포츠, 의류)로 찾아 주세요.</p>
           )}
         </section>
       )}
 
-      <section className="section" aria-labelledby="cats">
-        <h2 id="cats" style={{ marginBottom: "0.75rem" }}>분야로 보기</h2>
-        <form className="search" action="/search">
-          <input type="hidden" name="q" value={query} />
-          {host && <input type="hidden" name="site" value={host} />}
-          <label htmlFor="cq" style={{ position: "absolute", left: "-9999px" }}>분야 이름</label>
-          <input id="cq" name="cq" defaultValue={cq} placeholder="예: 커피, 헬스장, 야구, 화장품" minLength={2} maxLength={100} required autoComplete="off" />
-          <button type="submit">분야 찾기</button>
-        </form>
-        {categories.length > 0 ? (
-          <ul className="list">
-            {categories.map((c) => (
-              <li key={c.key}>
-                <Link href={`/c/${c.key}${siteParam}`}><strong style={{ fontWeight: 500 }}>{c.name_ko}</strong></Link>
-                <br />
-                <span className="note">질문 {c.questions}개, 브랜드 {c.brands.toLocaleString()}곳. 지금 많이 나오는 곳: {c.leaders.map((l) => l.name).join(", ")}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          cq && !failed && <p className="note">맞는 분야를 찾지 못했어요. 더 넓은 말(예: 굿즈 대신 스포츠, 의류)로 찾아 주세요.</p>
-        )}
-      </section>
+      {similar.length > 0 && (
+        <details className="section" style={{ marginTop: "2.5rem" }}>
+          <summary className="note" style={{ cursor: "pointer" }}>혹시 이 중에 있나요? 이름이 비슷한 곳 {similar.length}개</summary>
+          <EntityList items={similar} />
+        </details>
+      )}
     </>
   );
 }
