@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
-import { Noto_Sans_KR } from "next/font/google";
 import { HeaderSearch } from "@/components/HeaderSearch";
 import Link from "next/link";
 import "./globals.css";
-
-const noto = Noto_Sans_KR({ weight: ["400", "500", "600", "700"], subsets: ["latin"], preload: false, display: "swap" });
 
 export const metadata: Metadata = {
   title: "AI 추천 진단: 우리 브랜드, AI가 추천해 줄까?",
@@ -14,7 +11,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
-      <body className={noto.className}>
+      <head>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+      </head>
+      <body>
         <header className="site-header">
           <div className="site-header-inner">
             <Link href="/" className="wordmark">AI 추천 진단</Link>

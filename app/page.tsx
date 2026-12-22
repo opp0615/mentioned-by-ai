@@ -54,16 +54,16 @@ export default async function Home() {
             <h2 id="how">칸 하나가 답변 하나예요</h2>
             <Legend />
           </div>
-          <div className="question">
+          <div className="qlist"><div className="question">
             <div className="question-title">
               <h3>&ldquo;{d.q.text}&rdquo;</h3>
               <p className="note">
-                GenRank.com이 이 질문을 매주 한 번씩 AI 6곳에 똑같이 물었어요. 파란 칸은 그 주 답변에 {josa(d.o.entity.name, "이", "가")} 나왔다는 뜻이고, &lsquo;평균 5번째&rsquo;처럼 적힌 건 답변이 추천한 목록에서 몇 번째로 나왔는지예요. {contrast(d.q)}
+                GenRank.com이 이 질문을 매주 한 번씩 AI 6곳에 똑같이 물었어요. 초록 칸은 그 주 답변에 {josa(d.o.entity.name, "이", "가")} 나왔다는 뜻이고, &lsquo;평균 5번째&rsquo;처럼 적힌 건 답변이 추천한 목록에서 몇 번째로 나왔는지예요. {contrast(d.q)}
               </p>
               <p className="note"><Link href={`/b/${DEMO_ID}`}>{d.o.entity.name} 진단 전체 보기</Link></p>
             </div>
             <Tally models={d.q.models} caption={`${d.o.entity.name}, ${d.q.text}`} small bare />
-          </div>
+          </div></div>
         </section>
       )}
 

@@ -95,13 +95,14 @@ export default async function BrandPage({ params, searchParams }: Props) {
       <h1>{name}</h1>
       {o.entity.description && <p className="lead measure">{o.entity.description}</p>}
 
-      <p className="verdict">
-        지난 4주 동안 AI 6곳 중 <strong>{reached.length}곳</strong>이 {josa(name, "을", "를")} 한 번 이상 꺼냈어요. 답변 {answered}번 중 <strong>{mentioned}번</strong>이에요.
-        <span className="sub">
-          GenRank.com 질문 {questions.length}개를 AI마다 4주 동안 물은 결과예요.
-          {missing.length > 0 && <> 한 번도 꺼내지 않은 곳은 {josa(missing.map((t) => t.surface.label).join(", "), "이에요", "예요")}.</>}
-        </span>
-      </p>
+      <div className="score-card">
+        <p className="caption">지난 4주, AI 6곳에 질문 {questions.length}개를 물은 결과</p>
+        <p className="score">{reached.length}<span className="unit">곳</span><span className="of">6곳 중 {josa(name, "을", "를")} 한 번 이상 꺼낸 곳</span></p>
+        <p className="summary">답변 {answered}번 중 {mentioned}번 이름이 나왔어요.</p>
+        {missing.length > 0 && (
+          <p className="inset"><span>한 번도 꺼내지 않은 곳</span><strong>{missing.map((t) => t.surface.label).join(", ")}</strong></p>
+        )}
+      </div>
 
       <section className="section" aria-labelledby="by-ai">
         <div className="section-head">
@@ -130,6 +131,7 @@ export default async function BrandPage({ params, searchParams }: Props) {
           <h2 id="by-q">질문별로 보기</h2>
           <p className="note">질문마다 AI 6곳 × 4주</p>
         </div>
+        <div className="qlist">
         {questions.map((q) => {
           const hit = q.models.filter((m) => m.mentions > 0).length;
           return (
@@ -145,6 +147,7 @@ export default async function BrandPage({ params, searchParams }: Props) {
             </article>
           );
         })}
+        </div>
       </section>
 
       {diet && main && (
