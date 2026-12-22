@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_KR } from "next/font/google";
+import { Noto_Sans_KR } from "next/font/google";
+import { HeaderSearch } from "@/components/HeaderSearch";
 import Link from "next/link";
 import "./globals.css";
 
-const plex = IBM_Plex_Sans_KR({ weight: ["400", "500", "700"], subsets: ["latin"], preload: false, display: "swap" });
+const noto = Noto_Sans_KR({ weight: ["400", "500", "600", "700"], subsets: ["latin"], preload: false, display: "swap" });
 
 export const metadata: Metadata = {
   title: "AI 추천 진단: 우리 브랜드, AI가 추천해 줄까?",
@@ -13,17 +14,22 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
-      <body className={plex.className}>
+      <body className={noto.className}>
         <header className="site-header">
-          <Link href="/" className="wordmark">AI 추천 진단</Link>
+          <div className="site-header-inner">
+            <Link href="/" className="wordmark">AI 추천 진단</Link>
+            <HeaderSearch />
+          </div>
         </header>
         <main className="page">{children}</main>
         <footer className="site-footer">
+          <div className="site-footer-inner">
           <p>
-            출처: <a href="https://www.genrank.com" target="_blank" rel="noreferrer">GenRank.com</a>. AI 서비스 6곳에 매주 같은 질문을 던지고 답변에 나온 이름을 센 데이터예요.
+            <strong>출처: <a href="https://www.genrank.com" target="_blank" rel="noreferrer">GenRank.com</a></strong>. AI 서비스 6곳에 매주 같은 질문을 던지고 답변에 나온 이름을 센 데이터예요.
             답변에 나온 횟수일 뿐, 품질이나 판매 순위가 아니에요.
           </p>
-          <p>사이트 점검(robots.txt, 사이트맵, llms.txt)은 이 서비스가 직접 읽은 결과예요.</p>
+          <p>사이트 점검(robots.txt, 사이트맵, llms.txt)은 GenRank.com이 읽어 둔 결과가 있으면 그것을, 없으면 이 서비스가 직접 읽은 결과를 보여 줘요.</p>
+          </div>
         </footer>
       </body>
     </html>

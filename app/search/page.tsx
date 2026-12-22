@@ -52,12 +52,12 @@ export default async function SearchPage({ searchParams }: Props) {
 
   return (
     <>
-      <SearchBox defaultValue={query} />
+      <div style={{ marginTop: "2.5rem" }}><SearchBox defaultValue={query} /></div>
       {failed ? <Problem error={failed} /> : null}
 
       {query && !failed && (
-        <section aria-labelledby="brands">
-          <h2 id="brands">{exact.length ? `찾은 이름 ${exact.length}개` : `지수에서 "${query}" 이름을 찾지 못했어요`}</h2>
+        <section className="section" aria-labelledby="brands">
+          <h2 id="brands" style={{ marginBottom: "0.75rem" }}>{exact.length ? `찾은 이름 ${exact.length}개` : `지수에서 "${query}" 이름을 찾지 못했어요`}</h2>
           {exact.length ? (
             <EntityList items={exact} />
           ) : (
@@ -74,8 +74,8 @@ export default async function SearchPage({ searchParams }: Props) {
         </section>
       )}
 
-      <section aria-labelledby="cats">
-        <h2 id="cats">분야로 보기</h2>
+      <section className="section" aria-labelledby="cats">
+        <h2 id="cats" style={{ marginBottom: "0.75rem" }}>분야로 보기</h2>
         <form className="search" action="/search">
           <input type="hidden" name="q" value={query} />
           {host && <input type="hidden" name="site" value={host} />}

@@ -24,7 +24,7 @@ export function AnswerPeek({ slug, entityId, name }: { slug: string; entityId: s
 
   return (
     <details className="answers" onToggle={(e) => (e.currentTarget.open ? load() : undefined)}>
-      <summary>지난주 AI 답변 원문 보기</summary>
+      <summary>AI 답변 원문 보기</summary>
       {loading && <p className="note">답변을 불러오는 중이에요.</p>}
       {data && "error" in data && (
         <p className="note">
@@ -35,8 +35,8 @@ export function AnswerPeek({ slug, entityId, name }: { slug: string; entityId: s
         </p>
       )}
       {data && "items" in data && (
-        <div>
-          <p className="note">{data.week} 주에 받은 답변이에요.</p>
+        <div className="quotes">
+          <p className="note" style={{ margin: 0 }}>{data.week} 주에 받은 답변이에요.</p>
           {data.items.map((it) => (
             <div key={it.surface} className={it.rank ? "quote hit" : "quote"}>
               <span className="who">

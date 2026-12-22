@@ -5,7 +5,7 @@ import { SiteChecks } from "@/components/SiteChecks";
 import { api, type CategoryQuestions, type Citations, type Rankings } from "@/lib/genrank";
 import { buildActions, sourceDiet, type SiteState } from "@/lib/insight";
 import { checkSite, normalizeHost } from "@/lib/sitecheck";
-import { SOURCE_TYPE_LABEL } from "@/lib/surfaces";
+import { SourceBars } from "@/components/SourceBars";
 
 type Props = { params: Promise<{ key: string }>; searchParams: Promise<{ site?: string }> };
 
@@ -58,15 +58,15 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <p className="note"><Link href="/">처음으로</Link></p>
+      <p className="crumb"><Link href="/">처음으로</Link></p>
       <h1>{name}</h1>
-      <p className="lead">
+      <p className="lead measure">
         AI 답변에 아직 이름이 없다면, 먼저 이 분야에서 AI가 누구를 꺼내고 무엇을 읽는지 보세요. 우리 사이트 주소를 넣으면 AI에게 열려 있는지도 점검해 드려요.
       </p>
 
-      <section aria-labelledby="site">
-        <h2 id="site">우리 사이트 점검</h2>
-        <form className="search" action={`/c/${key}`}>
+      <section className="section" aria-labelledby="site">
+        <div className="section-head"><h2 id="site">우리 사이트 점검</h2></div>
+        <form className="search" action={`/c/${key}`} style={{ marginTop: "1.25rem" }}>
           <label htmlFor="site-input" className="sr-only">점검할 사이트 주소</label>
           <input id="site-input" name="site" defaultValue={host ?? ""} placeholder="예: example.com" required autoComplete="off" />
           <button type="submit">점검하기</button>
@@ -77,8 +77,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       </section>
 
       {actions.length > 0 && (
-        <section aria-labelledby="todo">
-          <h2 id="todo">지금 할 일</h2>
+        <section className="section" aria-labelledby="todo">
+          <div className="section-head"><h2 id="todo">지금 할 일</h2></div>
           <ol className="actions">
             {actions.map((a) => (
               <li key={a.title}><strong style={{ fontWeight: 500 }}>{a.title}</strong><p>{a.why}</p></li>
@@ -89,8 +89,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       )}
 
       {qs.length > 0 && (
-        <section aria-labelledby="qs">
-          <h2 id="qs">AI가 받는 질문</h2>
+        <section className="section" aria-labelledby="qs">
+          <div className="section-head"><h2 id="qs">AI가 받는 질문</h2></div>
           <p className="note">이 분야에서 GenRank.com이 AI에게 매주 던지는 질문이에요. 우리 상품 소개가 이 질문에 답이 되는지 보세요.</p>
           <ul className="list">
             {qs.map((q) => {
@@ -106,8 +106,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         </section>
       )}
 
-      <section aria-labelledby="top">
-        <h2 id="top">AI 답변에 많이 나오는 곳</h2>
+      <section className="section" aria-labelledby="top">
+        <div className="section-head"><h2 id="top">AI 답변에 많이 나오는 곳</h2></div>
         <p className="note">{rankings.week_start} 주 기준, 이 분야 {rankings.total.toLocaleString()}곳 중 상위 10곳이에요.</p>
         <table className="rank-table">
           <tbody>
@@ -122,17 +122,10 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       </section>
 
       {diet && (
-        <section aria-labelledby="reads">
-          <h2 id="reads">AI별로 많이 인용한 사이트 종류</h2>
+        <section className="section" aria-labelledby="reads">
+          <div className="section-head"><h2 id="reads">AI별로 많이 인용한 사이트 종류</h2></div>
           <p className="note">{citations?.week_start} 주에 이 분야 질문에 답한 내용이에요.</p>
-          <dl className="diet">
-            {diet.map((d) => (
-              <div key={d.surface.label} style={{ display: "contents" }}>
-                <dt>{d.surface.label}</dt>
-                <dd>{d.top.length ? d.top.map((t) => `${SOURCE_TYPE_LABEL[t.type]} ${d.answers}개 중 ${t.responses}개`).join(", ") : "인용한 사이트가 없어요"}</dd>
-              </div>
-            ))}
-          </dl>
+          <SourceBars diet={diet} />
           {citations && citations.domains.length > 0 && (
             <>
               <h3 style={{ marginTop: "1.5rem" }}>가장 많이 인용된 사이트</h3>

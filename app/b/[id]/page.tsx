@@ -3,13 +3,13 @@ import Link from "next/link";
 import { AnswerPeek } from "@/components/AnswerPeek";
 import { Problem } from "@/components/Problem";
 import { SiteChecks } from "@/components/SiteChecks";
-import { Tally } from "@/components/Tally";
+import { SourceBars } from "@/components/SourceBars";
+import { Legend, Tally } from "@/components/Tally";
 import { GENRANK_CRAWLER_KEYS } from "@/lib/bots";
 import { api, type Citations, type Overview } from "@/lib/genrank";
 import { buildActions, sourceDiet, totalsBySurface, type SiteState } from "@/lib/insight";
 import { josa } from "@/lib/josa";
 import { checkSite, normalizeHost } from "@/lib/sitecheck";
-import { SOURCE_TYPE_LABEL } from "@/lib/surfaces";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ site?: string }> };
 
@@ -82,94 +82,110 @@ export default async function BrandPage({ params, searchParams }: Props) {
   const actions = buildActions({ diet, totals, site: siteNow, categoryName: main?.name_ko ?? null });
   const name = o.entity.name;
 
+  const missing = totals.filter((t) => t.trials > 0 && t.mentions === 0);
+
   return (
     <>
-      <p className="note"><Link href="/">처음으로</Link></p>
-      <h1>{name}</h1>
-      {o.entity.description && <p className="lead">{o.entity.description}</p>}
-      <ul className="chips" aria-label="분야별 순위">
-        {o.categories.filter((c) => c.rank && c.level > 1).slice(0, 4).map((c) => (
-          <li key={c.key}><Link href={`/c/${c.key}`} style={{ color: "inherit" }}>{c.name_ko} {c.total.toLocaleString()}곳 중 {c.rank}위</Link></li>
+      <p className="crumb"><Link href="/">처음으로</Link></p>
+      <ul className="chips rank" aria-label="분야별 순위" style={{ marginTop: "1.25rem" }}>
+        {o.categories.filter((c) => c.rank && c.level > 1).slice(0, 3).map((c) => (
+          <li key={c.key}><Link href={`/c/${c.key}`}>{c.name_ko} {c.total.toLocaleString()}곳 중 {c.rank}위</Link></li>
         ))}
       </ul>
+      <h1>{name}</h1>
+      {o.entity.description && <p className="lead measure">{o.entity.description}</p>}
 
       <p className="verdict">
-        지난 4주 동안 AI 6곳 중 <strong>{reached.length}곳</strong>이 {josa(name, "을", "를")} 한 번 이상 꺼냈어요.
-        질문 {questions.length}개에 대한 답변 {answered}번 중 <strong>{mentioned}번</strong>이에요.
-        {reached.length < totals.length && totals.length > 0 && (
-          <> 한 번도 꺼내지 않은 곳은 {josa(totals.filter((t) => t.mentions === 0).map((t) => t.surface.label).join(", "), "이에요", "예요")}.</>
-        )}
+        지난 4주 동안 AI 6곳 중 <strong>{reached.length}곳</strong>이 {josa(name, "을", "를")} 한 번 이상 꺼냈어요. 답변 {answered}번 중 <strong>{mentioned}번</strong>이에요.
+        <span className="sub">
+          GenRank.com 질문 {questions.length}개를 AI마다 4주 동안 물은 결과예요.
+          {missing.length > 0 && <> 한 번도 꺼내지 않은 곳은 {josa(missing.map((t) => t.surface.label).join(", "), "이에요", "예요")}.</>}
+        </span>
       </p>
 
-      <section aria-labelledby="by-ai">
-        <h2 id="by-ai">AI별로 모아 보기</h2>
-        <p className="note">칸 하나가 답변 하나예요. 파란 칸은 이름이 나온 답변이에요.</p>
+      <section className="section" aria-labelledby="by-ai">
+        <div className="section-head">
+          <h2 id="by-ai">AI별로 모아 보기</h2>
+          <Legend />
+        </div>
         <Tally models={totals.map((t) => ({ model_id: t.surface.id, trials: t.trials, mentions: t.mentions, mean_rank: null }))} caption="AI별 합계" small />
       </section>
 
       {actions.length > 0 && (
-        <section aria-labelledby="todo">
-          <h2 id="todo">지금 할 일</h2>
+        <section className="section" aria-labelledby="todo">
+          <div className="section-head">
+            <h2 id="todo">지금 할 일</h2>
+            <p className="note">AI가 인용한 곳에서 나온 제안이에요. 순위가 오른다는 보장은 없어요.</p>
+          </div>
           <ol className="actions">
             {actions.map((a) => (
-              <li key={a.title}><strong style={{ fontWeight: 500 }}>{a.title}</strong><p>{a.why}</p></li>
+              <li key={a.title}><strong>{a.title}</strong><p>{a.why}</p></li>
             ))}
           </ol>
-          <p className="note">AI가 무엇을 인용했는지에서 나온 제안이에요. 이대로 하면 순위가 오른다는 보장은 없어요.</p>
         </section>
       )}
 
-      <section aria-labelledby="by-q">
-        <h2 id="by-q">질문별로 보기</h2>
-        <p className="note">GenRank.com이 정해 둔 질문이에요. AI마다 4주 동안 같은 질문을 물었어요.</p>
-        {questions.map((q) => (
-          <article key={q.slug} className="question">
-            <h3>&ldquo;{q.text}&rdquo;</h3>
-            <Tally models={q.models} caption={q.text} />
-            <AnswerPeek slug={q.slug} entityId={o.entity.id} name={name} />
-          </article>
-        ))}
+      <section className="section" aria-labelledby="by-q">
+        <div className="section-head">
+          <h2 id="by-q">질문별로 보기</h2>
+          <p className="note">질문마다 AI 6곳 × 4주</p>
+        </div>
+        {questions.map((q) => {
+          const hit = q.models.filter((m) => m.mentions > 0).length;
+          return (
+            <article key={q.slug} className="question">
+              <div className="question-title">
+                <h3>&ldquo;{q.text}&rdquo;</h3>
+                <p className="note">{hit === 0 ? "어느 AI도 꺼내지 않았어요" : `${hit}곳이 한 번 이상 꺼냈어요`}</p>
+              </div>
+              <Tally models={q.models} caption={q.text} small bare />
+              <div className="answers">
+                <AnswerPeek slug={q.slug} entityId={o.entity.id} name={name} />
+              </div>
+            </article>
+          );
+        })}
       </section>
 
       {diet && main && (
-        <section aria-labelledby="reads">
-          <h2 id="reads">{main.name_ko} 질문에 AI가 인용한 곳</h2>
-          <p className="note">{citations?.week_start} 주에 이 분야 질문에 답할 때 각 AI가 가장 많이 인용한 사이트 종류예요.</p>
-          <dl className="diet">
-            {diet.map((d) => (
-              <div key={d.surface.label} style={{ display: "contents" }}>
-                <dt>{d.surface.label}</dt>
-                <dd>{d.top.length ? d.top.map((t) => `${SOURCE_TYPE_LABEL[t.type]} ${d.answers}개 중 ${t.responses}개`).join(", ") : "인용한 사이트가 없어요"}</dd>
-              </div>
-            ))}
-          </dl>
+        <section className="section" aria-labelledby="reads">
+          <div className="section-head">
+            <h2 id="reads">AI가 인용한 곳</h2>
+            <p className="note">{main.name_ko} 질문, {citations?.week_start} 주</p>
+          </div>
+          <SourceBars diet={diet} />
           {o.sources.length > 0 && (
-            <>
-              <h3 style={{ marginTop: "1.5rem" }}>{josa(name, "이", "가")} 나온 답변이 인용한 사이트</h3>
+            <div style={{ marginTop: "2rem" }}>
+              <h3 style={{ marginBottom: "0.6rem" }}>{josa(name, "이", "가")} 나온 답변이 인용한 사이트</h3>
               <ul className="chips">
                 {o.sources.slice(0, 8).map((s) => <li key={s.domain}>{s.domain} {s.answers}번</li>)}
               </ul>
-            </>
+            </div>
           )}
         </section>
       )}
 
       {o.co_mentions.length > 0 && (
-        <section aria-labelledby="co">
-          <h2 id="co">같은 답변에 함께 나온 곳</h2>
-          <ul className="chips">
+        <section className="section" aria-labelledby="co">
+          <div className="section-head">
+            <h2 id="co">같은 답변에 함께 나온 곳</h2>
+          </div>
+          <ul className="chips" style={{ marginTop: "1rem" }}>
             {o.co_mentions.slice(0, 10).map((c) => (
-              <li key={c.id}><Link href={`/b/${c.id}`} style={{ color: "inherit" }}>{c.name} {c.answers}번</Link></li>
+              <li key={c.id}><Link href={`/b/${c.id}`}>{c.name} {c.answers}번</Link></li>
             ))}
           </ul>
         </section>
       )}
 
-      <section aria-labelledby="site">
-        <h2 id="site">사이트 점검{siteNow?.host ? `: ${siteNow.host}` : ""}</h2>
+      <section className="section" aria-labelledby="site">
+        <div className="section-head">
+          <h2 id="site">사이트 점검</h2>
+          {siteNow?.host && <p className="note">{siteNow.host}</p>}
+        </div>
         {siteNow ? <SiteChecks site={siteNow} /> : <p>점검할 공식 사이트 주소를 찾지 못했어요. 아래에 주소를 넣어 주세요.</p>}
-        <form className="search" action={`/b/${o.entity.id}`} style={{ marginTop: "1rem" }}>
-          <label htmlFor="site-input" style={{ position: "absolute", left: "-9999px" }}>점검할 사이트 주소</label>
+        <form className="search" action={`/b/${o.entity.id}`} style={{ marginTop: "1.25rem" }}>
+          <label htmlFor="site-input" className="sr-only">점검할 사이트 주소</label>
           <input id="site-input" name="site" defaultValue={overrideHost ?? ""} placeholder="다른 사이트 점검하기, 예: example.com" required autoComplete="off" />
           <button type="submit">점검하기</button>
         </form>
