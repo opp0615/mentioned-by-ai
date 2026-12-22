@@ -1,0 +1,12 @@
+import { get } from "./explore-lib.mjs";
+const c = await get("/categories?language=ko&limit=1000");
+const cats = c.categories;
+const parents = new Set(cats.map(x => x.parent_key).filter(Boolean));
+const leaves = cats.filter(x => !parents.has(x.key) && x.questions > 0);
+console.log("total", cats.length, "leaves w/ questions", leaves.length);
+const byTop = {};
+for (const x of cats.filter(x => x.level === 1)) byTop[x.key] = x.name_ko + " q" + x.questions + " b" + x.brands;
+console.log(byTop);
+const qs = leaves.map(x => x.questions).sort((a, b) => a - b);
+console.log("leaf questions median", qs[qs.length >> 1], "max", qs.at(-1));
+console.log(leaves.sort((a, b) => b.questions - a.questions).slice(0, 25).map(x => `${x.key} ${x.name_ko} q${x.questions} b${x.brands} | ${x.leaders.map(l => l.name).join(",")}`).join("\n"));

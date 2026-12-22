@@ -1,0 +1,14 @@
+import { get } from "./explore-lib.mjs";
+const s = await get("/sources?language=ko&scope=national&limit=100");
+const short = m => m.split("/")[1];
+console.log("week", s.week_start);
+for (const x of s.surfaces) console.log(short(x.model_id).padEnd(22), "asked", x.asked, "answers", x.answers, "cited", x.cited_answers);
+console.log("\nTYPE share of answers citing (per surface):");
+const surf = s.surfaces.map(x => x.model_id);
+console.log("type".padEnd(10), surf.map(m => short(m).slice(0, 12).padStart(13)).join(""));
+for (const t of s.types) console.log(t.type.padEnd(10), surf.map(m => { const b = t.by_model.find(y => y.model_id === m); return ((b ? b.responses / Math.max(1, b.answers) : 0) * 100).toFixed(0).padStart(12) + "%"; }).join(""));
+const dk = Object.keys(s).filter(k => !["meta","types","surfaces","weeks"].includes(k));
+console.log("\nother keys", dk);
+const doms = s.domains || s.top_domains;
+if (Array.isArray(doms)) console.log(doms.slice(0, 25).map(d => `${d.domain} ${d.type} r${d.responses} m${d.models}`).join("\n"));
+else console.log(JSON.stringify(s[dk[1]] ?? s[dk[0]]).slice(0, 1500));

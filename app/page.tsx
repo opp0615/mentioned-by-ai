@@ -1,0 +1,59 @@
+import Link from "next/link";
+import { SearchBox } from "@/components/SearchBox";
+import { Tally } from "@/components/Tally";
+import { api, type Overview } from "@/lib/genrank";
+
+const EXAMPLES = ["맘스터치", "스타벅스", "캔바", "한샘", "준오헤어"];
+const DEMO_ID = "246b178b-9833-47b1-96ca-60ce0df8aa0e";
+
+async function demo(): Promise<{ o: Overview; q: Overview["questions"][number] } | null> {
+  try {
+    const o = await api.overview(DEMO_ID);
+    const q = [...o.questions].sort((a, b) => {
+      const spread = (x: typeof a) => x.models.filter((m) => m.mentions > 0).length;
+      return Math.abs(spread(a) - 3) - Math.abs(spread(b) - 3);
+    })[0];
+    return q ? { o, q } : null;
+  } catch {
+    return null;
+  }
+}
+
+export default async function Home() {
+  const d = await demo();
+  return (
+    <>
+      <h1>AI에게 물으면, 우리 브랜드가 나올까요?</h1>
+      <p className="lead">
+        ChatGPT, Claude, Gemini, 구글 AI 개요, 네이버 AI 브리핑, 네이버 AI탭. 이 6곳에 매주 같은 질문을 던진 기록으로, 우리 이름이 몇 번 나왔고 AI가 무엇을 읽고 답했는지 보여 드려요.
+      </p>
+      <SearchBox autoFocus />
+      <ul className="examples" aria-label="예시로 해 보기">
+        {EXAMPLES.map((x) => (
+          <li key={x}><Link href={`/search?q=${encodeURIComponent(x)}`}>{x}</Link></li>
+        ))}
+      </ul>
+
+      {d && (
+        <section aria-labelledby="how">
+          <h2 id="how">칸 하나가 답변 하나예요</h2>
+          <p>
+            AI마다 같은 질문을 4주 동안 물었어요. 파란 칸은 그 답변에 이름이 나온 횟수예요. 아래는 {d.o.entity.name}의 실제 기록이에요.
+          </p>
+          <h3>&ldquo;{d.q.text}&rdquo;</h3>
+          <Tally models={d.q.models} caption={`${d.o.entity.name}, ${d.q.text}`} />
+          <p className="note">
+            같은 질문인데 AI마다 결과가 달라요. 그래서 한 곳만 보고 판단하지 않도록 6곳을 나란히 보여 드려요. <Link href={`/b/${DEMO_ID}`}>{d.o.entity.name} 진단 전체 보기</Link>
+          </p>
+        </section>
+      )}
+
+      <section aria-labelledby="none">
+        <h2 id="none">검색해도 안 나오면</h2>
+        <p>
+          아직 AI 답변에 한 번도 나오지 않았다는 뜻일 수 있어요. 그럴 땐 우리 상품이 속한 분야를 고르면, 그 분야에서 AI가 지금 누구를 추천하고 어떤 사이트를 읽는지, 우리 사이트가 AI에게 열려 있는지 점검해 드려요.
+        </p>
+      </section>
+    </>
+  );
+}
