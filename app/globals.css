@@ -221,3 +221,29 @@ details.answers summary::-webkit-details-marker { display: none; }
 .src-link { font-size: 0.8125rem; color: var(--mute); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .src-link:hover { color: var(--ink); }
 .meta-line { margin-top: 0.75rem; font-size: 0.875rem; color: var(--mute); display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+
+.finding { margin-top: 1rem; font-size: 1.125rem; line-height: 1.65; color: var(--ink); font-weight: 600; }
+.gap-sites li { padding-block: 14px; }
+.gap-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; }
+.report-actions { margin-top: 1.25rem; }
+.report-actions .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.report-actions button, .save-brand button { height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.report-actions button.ghost, .save-brand button.ghost { background: transparent; color: var(--ink); }
+.report-actions button:focus-visible, .save-brand button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.summary-text pre { white-space: pre-wrap; font: inherit; font-size: 0.875rem; background: var(--canvas-soft); border: 1px solid var(--hairline); border-radius: 14px; padding: 14px 16px; margin-top: 8px; }
+.save-brand { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.save-brand .note { margin: 0; flex: 1 1 260px; }
+.change-line { margin-top: 0.4rem; font-weight: 600; color: var(--ink); }
+@media (max-width: 30rem) { .report-actions button { width: 100%; } }
+.gap-q { padding: 20px 24px; border-top: 1px solid var(--hairline); }
+.gap-q:first-child { border-top: 0; }
+.gap-q h3 { font-size: 1.0625rem; margin-bottom: 6px; }
+.gap-q .gap-sites { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 10px; }
+.gap-q .gap-sites li { padding: 0; border: 0; }
+.gap-q .src-link { white-space: normal; overflow-wrap: anywhere; }
+.qlist > .gap-q { padding: 20px 0; }
+@media (max-width: 30rem) { .qlist > .gap-q { padding: 16px 0; } .finding { font-size: 1rem; } }
+@media (max-width: 30rem) {
+  .tally li .cells { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 14px); gap: 2px; width: 100%; }
+  .tally li .cells .cell { width: auto; aspect-ratio: 1; height: auto; border-radius: 2px; }
+}

@@ -3,9 +3,15 @@ import { ImageResponse } from "next/og";
 export const OG_SIZE = { width: 1200, height: 630 };
 const FONT_BASE = "https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/public/static";
 
-async function font(weight: "Bold" | "Regular") {
-  const res = await fetch(`${FONT_BASE}/Pretendard-${weight}.otf`, { cache: "force-cache" });
-  return res.arrayBuffer();
+const fonts = new Map<string, Promise<ArrayBuffer>>();
+
+function font(weight: "Bold" | "Regular") {
+  let p = fonts.get(weight);
+  if (!p) {
+    p = fetch(`${FONT_BASE}/Pretendard-${weight}.otf`, { cache: "no-store" }).then((res) => res.arrayBuffer());
+    fonts.set(weight, p);
+  }
+  return p;
 }
 
 export async function ogCard({ kicker, title, lines }: { kicker: string; title: string; lines: string[] }) {

@@ -8,6 +8,11 @@ import { Legend, Tally } from "@/components/Tally";
 import { GENRANK_CRAWLER_KEYS } from "@/lib/bots";
 import { api, genrankPage, weekLabel, type Citations, type Overview } from "@/lib/genrank";
 import { SourceLink } from "@/components/SourceLink";
+import { GapReport } from "@/components/GapReport";
+import { ReportActions } from "@/components/ReportActions";
+import { SaveBrand } from "@/components/SaveBrand";
+import { llmsDraft, rankChange, rankChangeText, readGap } from "@/lib/gap";
+import { gapCsv, gapFinding, meetingSummary } from "@/lib/report";
 import { buildActions, sourceDiet, totalsBySurface, type SiteState } from "@/lib/insight";
 import { josa } from "@/lib/josa";
 import { checkSite, normalizeHost } from "@/lib/sitecheck";
@@ -85,6 +90,24 @@ export default async function BrandPage({ params, searchParams }: Props) {
   const week = weekLabel(o.meta.week_start);
 
   const missing = totals.filter((t) => t.trials > 0 && t.mentions === 0);
+  const gap = await readGap(o).catch(() => null);
+  const gapWeek = weekLabel(gap?.week);
+  const finding = gap ? gapFinding(name, gap, gapWeek) : null;
+  const change = rankChange(o, main?.key ?? null);
+  const changeText = change ? rankChangeText(change) : null;
+  const summary = meetingSummary({
+    name,
+    week,
+    reached: reached.length,
+    answered,
+    mentioned,
+    change: changeText,
+    finding,
+    todo: actions[0]?.title ?? null,
+    url: `https://mentioned-by-ai.vercel.app/b/${o.entity.id}`,
+  });
+  const csv = gap ? gapCsv(gap) : null;
+  const llms = siteNow && siteNow.llmsTxt ? null : llmsDraft(o, siteNow?.host ?? null);
 
   return (
     <>
@@ -105,10 +128,16 @@ export default async function BrandPage({ params, searchParams }: Props) {
         <p className="caption">지난 4주, AI 6곳에 질문 {questions.length}개를 물은 결과</p>
         <p className="score">{reached.length}<span className="unit">곳</span><span className="of">6곳 중 {josa(name, "을", "를")} 한 번 이상 꺼낸 곳</span></p>
         <p className="summary">답변 {answered}번 중 {mentioned}번 이름이 나왔어요.</p>
+        {changeText && <p className="change-line">{changeText}</p>}
         {missing.length > 0 && (
           <p className="inset"><span>한 번도 꺼내지 않은 곳</span><strong>{missing.map((t) => t.surface.label).join(", ")}</strong></p>
         )}
       </div>
+      {questions.length === 0 && <p className="note" style={{ marginTop: "1rem" }}>지금 측정 중인 질문이 없어 보고서를 만들 수 없어요. 분야 화면에서 같은 분야의 결과를 보세요.</p>}
+      <SaveBrand id={o.entity.id} name={name} />
+      <ReportActions summary={summary} csv={csv} csvName={`${name}-연락할-사이트.csv`} llms={llms} llmsNote={llms ? (siteNow ? `${siteNow.host}에 llms.txt가 없어서 이 브랜드의 분야와 질문으로 초안을 만들어 드려요.` : "공식 사이트를 못 찾아 주소 칸을 비워 둔 초안이에요.") : null} />
+
+      {gap && finding && <GapReport gap={gap} finding={finding} week={gapWeek} />}
 
       <section className="section" aria-labelledby="by-ai">
         <div className="section-head">

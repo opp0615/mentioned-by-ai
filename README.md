@@ -1,6 +1,18 @@
 # AI 추천 진단
 
-우리 브랜드를 AI가 추천해 주는지 보여 주는 웹 서비스입니다. ChatGPT, Claude, Gemini, 구글 AI 개요, 네이버 AI 브리핑, 네이버 AI탭에 매주 같은 질문을 던진 GenRank.com 데이터로 진단합니다.
+월요일 주간 회의 전, 마케팅 담당자가 여는 AI 노출 보고서입니다. ChatGPT, Claude, Gemini, 구글 AI 개요, 네이버 AI 브리핑, 네이버 AI탭에 매주 같은 질문을 던진 GenRank.com 데이터로, 이번 주 어느 AI가 우리 브랜드를 뺐는지, 그 답에서 우리 대신 누가 먼저 나왔는지, 그 답이 어떤 사이트를 읽었는지 알려 줍니다.
+
+## 누가, 언제 쓰나
+
+- 쓰는 사람: 브랜드 마케팅, 그로스 담당자. 요즘 "ChatGPT에 우리 상품이 나오게 하라"는 요청을 받는 사람입니다
+- 쓰는 순간: 매주 월요일 주간 회의 전. GenRank.com은 매주 일요일 기준으로 새로 측정하고, 이 서비스는 새 측정이 나오면 자동으로 새로 읽습니다
+- 회의에 들고 가는 것: 한 문단 요약(복사), 연락할 사이트 목록(CSV), 우리 사이트에 올릴 llms.txt 초안
+
+## 다른 진단과 다른 점: 우리를 뺀 답이 읽은 사이트
+
+순위나 언급 수는 GenRank.com 화면에도 있습니다. 이 서비스는 질문마다 AI 6곳의 답을 둘로 나눕니다. 우리 이름이 나온 답과, 다른 브랜드는 나왔는데 우리만 빠진 답입니다. 그리고 **빠진 답에서만 인용된 사이트**를 뽑습니다. 그 사이트가 바로 "AI가 이 질문에 답할 때 읽었는데 우리 이야기는 없는 곳", 곧 다음 주에 연락하거나 글을 올릴 곳입니다.
+
+예: 2026년 12월 20일 주 "창업하기 좋은 외식 프랜차이즈 추천해 줘"에 네이버 AI 브리핑과 네이버 AI탭은 맘스터치를 꺼냈지만 ChatGPT, Claude, Gemini, 구글 AI 개요는 뺐습니다. 그 답에서 가장 먼저 나온 곳은 한솥도시락이었고, 빠진 답이 인용한 sosang.moneydog.co.kr, finace-cafe.com, mafra.go.kr은 맘스터치가 나온 답에서는 인용되지 않았습니다.
 
 배포: https://mentioned-by-ai.vercel.app
 
@@ -8,9 +20,12 @@
 
 1. 첫 화면 검색창에 브랜드나 상품 이름, 또는 사이트 주소를 넣습니다(예: 맘스터치, momstouch.co.kr)
 2. 이름이 하나로 맞으면 바로 진단 화면으로 갑니다. 같은 이름이 여러 개면 고르게 합니다
-3. 진단 화면 맨 위 한 줄이 결론입니다: 지난 4주 AI 6곳 중 몇 곳이 몇 번 꺼냈는지
-4. 그 아래로 AI별 집계, 지금 할 일, 질문별 집계와 AI 답변 원문, AI가 인용한 사이트 종류, 같은 답변에 함께 나온 곳, 공식 사이트 점검이 이어집니다
-5. 지수에 없는 이름이면 "아직 이름을 찾지 못했어요"와 함께 분야와 사이트 주소를 한 번에 받습니다. 사이트 점검 결과가 바로 나오고, 분야를 고르면 그 분야에서 AI가 누구를 꺼내고 무엇을 읽는지와 할 일을 보여 줍니다. 분야 이름이 딱 맞지 않으면 단어별로 찾아 줍니다
+3. 진단 화면 맨 위 한 줄이 결론입니다: 지난 4주 AI 6곳 중 몇 곳이 몇 번 꺼냈는지, 분야 순위가 지난주와 비교해 어떤지
+4. "매주 볼 브랜드로 저장"을 누르면 다음 주 첫 화면에 그 브랜드의 지난주 대비 변화가 먼저 나옵니다(로그인 없이 이 기기에만 저장)
+5. "회의용 요약 복사", "연락할 사이트 목록 내려받기"(CSV), "llms.txt 초안 내려받기"(사이트에 llms.txt가 없을 때)로 화면 밖 일을 바로 이어 갑니다
+6. "이번 주 우리를 뺀 AI와 그 근거"에서 질문마다 우리를 꺼낸 AI, 뺀 AI, 그 답에 먼저 나온 곳, 빠진 답만 인용한 사이트와 예시 글을 봅니다
+7. 그 아래로 AI별 집계, 지금 할 일, 질문별 집계와 AI 답변 원문, AI가 인용한 사이트 종류, 같은 답변에 함께 나온 곳, 공식 사이트 점검이 이어집니다
+8. 지수에 없는 이름이면 "아직 이름을 찾지 못했어요"와 함께 분야와 사이트 주소를 한 번에 받습니다. 사이트 점검 결과가 바로 나오고, 분야를 고르면 그 분야에서 AI가 누구를 꺼내고 무엇을 읽는지와 할 일을 보여 줍니다. 분야 이름이 딱 맞지 않으면 단어별로 찾아 줍니다
 
 ## GenRank.com API를 쓰는 곳
 
@@ -18,7 +33,7 @@
 |---|---|
 | `GET /entities/search` (q, domain) | 이름 또는 사이트 주소로 브랜드 찾기 |
 | `GET /entities/{id}/overview` | 질문별 AI 6곳 4주 언급 수와 순위, 함께 나온 곳, 인용된 사이트, 공식 사이트 읽기 결과 |
-| `GET /questions/{slug}/results` | AI별 답변 원문에서 브랜드 이름이 나온 문장 발췌, 대신 나온 곳 |
+| `GET /questions/{slug}/results` | 이번 주 질문별로 우리를 뺀 AI와 그 답의 1위, 빠진 답에서만 인용된 사이트와 예시 글. AI별 답변 원문 발췌 |
 | `GET /categories` (q) | 지수에 없는 브랜드의 분야 찾기 |
 | `GET /categories/{key}/rankings` | 분야 진단의 AI 답변에 많이 나오는 곳 10개 |
 | `GET /categories/{key}/questions` | 분야 진단의 AI가 받는 질문 |
@@ -55,8 +70,10 @@ npm run dev
 
 - `lib/genrank.ts`: GenRank.com API v2 클라이언트
 - `lib/insight.ts`: AI별 합계, 출처 성향, 할 일 규칙, 답변 발췌
+- `lib/gap.ts`: 질문별로 우리를 뺀 답과 꺼낸 답을 나눠 빠진 답에서만 인용된 사이트 찾기, 지난주 대비 순위, llms.txt 초안
+- `lib/report.ts`: 한 문단 결론, 회의용 요약, 연락할 사이트 CSV
 - `lib/sitecheck.ts`: robots.txt, 사이트맵, llms.txt 점검. 사설 IP와 리디렉션을 막습니다
-- `app/b/[id]`: 브랜드 진단, `app/c/[key]`: 분야 진단, `app/search`: 검색, `app/api/answers`: AI 답변 원문 발췌
+- `app/b/[id]`: 브랜드 진단, `app/c/[key]`: 분야 진단, `app/search`: 검색, `app/api/answers`: AI 답변 원문 발췌, `app/api/brief`: 저장한 브랜드의 이번 주 한 줄
 - `research/`: 아이디어를 고르기 전에 데이터를 훑어본 스크립트
 
 ## AI 도구 사용
@@ -65,9 +82,11 @@ npm run dev
 
 ## 화면
 
-휴대폰(390px) 브랜드 진단 화면과 PC 분야 화면, 페이지마다 만드는 공유 그림입니다.
+첫 화면의 이번 주 보고서 미리보기, 휴대폰(390px) 브랜드 보고서와 우리를 뺀 AI와 근거, PC 분야 화면, 공유 그림입니다.
 
-<img src="docs/screens/brand-mobile.png" width="300" alt="휴대폰 브랜드 진단 화면"> <img src="docs/screens/category-desktop.png" width="520" alt="PC 분야 화면">
+<img src="docs/screens/home-report.png" width="520" alt="첫 화면 이번 주 보고서 미리보기">
+
+<img src="docs/screens/brand-mobile.png" width="300" alt="휴대폰 브랜드 보고서"> <img src="docs/screens/gap-mobile.png" width="300" alt="우리를 뺀 AI와 그 근거"> <img src="docs/screens/category-desktop.png" width="520" alt="PC 분야 화면">
 
 <img src="docs/screens/og-category.png" width="520" alt="분야 페이지 공유 그림">
 

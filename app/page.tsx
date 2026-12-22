@@ -5,6 +5,11 @@ import { api, genrankPage, weekLabel, type Overview } from "@/lib/genrank";
 import { SourceLink } from "@/components/SourceLink";
 import { panelOnly } from "@/lib/surfaces";
 import { josa } from "@/lib/josa";
+import { SavedBrands } from "@/components/SavedBrands";
+import { ReportActions } from "@/components/ReportActions";
+import { rankChange, rankChangeText, readGap } from "@/lib/gap";
+import { gapCsv, gapFinding, meetingSummary } from "@/lib/report";
+import { totalsBySurface } from "@/lib/insight";
 
 const EXAMPLES = ["맘스터치", "스타벅스", "캔바", "한샘", "준오헤어"];
 const DEMO_ID = "246b178b-9833-47b1-96ca-60ce0df8aa0e";
@@ -34,12 +39,23 @@ function contrast(q: Overview["questions"][number]) {
 
 export default async function Home() {
   const d = await demo();
+  const gap = d ? await readGap(d.o).catch(() => null) : null;
+  const main = d ? [...d.o.categories].filter((c) => c.rank && c.level > 1 && c.mentions_4w > 0).sort((a, b) => b.mentions_4w - a.mentions_4w)[0] ?? null : null;
+  const change = d ? rankChange(d.o, main?.key ?? null) : null;
+  const changeText = change ? rankChangeText(change) : null;
+  const totals = d ? totalsBySurface(d.o.questions.filter((q) => q.status === "active")) : [];
+  const reached = totals.filter((t) => t.mentions > 0).length;
+  const answered = totals.reduce((n, t) => n + t.trials, 0);
+  const mentioned = totals.reduce((n, t) => n + t.mentions, 0);
+  const gapWeek = weekLabel(gap?.week);
+  const finding = d && gap ? gapFinding(d.o.entity.name, gap, gapWeek) : null;
+  const summary = d ? meetingSummary({ name: d.o.entity.name, week: weekLabel(d.o.meta.week_start), reached, answered, mentioned, change: changeText, finding, todo: null, url: `https://mentioned-by-ai.vercel.app/b/${DEMO_ID}` }) : "";
   return (
     <>
       <section className="hero">
-        <h1>AI에게 물으면, 우리 브랜드가 나올까요?</h1>
+        <h1>이번 주 AI는 우리 브랜드를 추천했을까요?</h1>
         <p className="lead">
-          ChatGPT, Claude, Gemini, 구글 AI 개요, 네이버 AI 브리핑, 네이버 AI탭에 매주 같은 질문을 던진 기록으로, 우리 이름이 몇 번 나왔고 AI가 무엇을 읽고 답했는지 보여 드려요.
+          월요일 주간 회의 전, 마케팅 담당자를 위한 AI 노출 보고서예요. ChatGPT, Claude, Gemini, 구글 AI 개요, 네이버 AI 브리핑, 네이버 AI탭 중 어디서 빠졌고, 우리 대신 누가 나왔고, 그 답이 어떤 사이트를 읽었는지 알려 드려요.
         </p>
         <SearchBox autoFocus />
         <ul className="examples" aria-label="예시로 해 보기">
@@ -48,6 +64,24 @@ export default async function Home() {
           ))}
         </ul>
       </section>
+
+      <SavedBrands />
+
+      {d && (
+        <section className="section" aria-labelledby="preview">
+          <div className="section-head">
+            <h2 id="preview">{d.o.entity.name} 이번 주 보고서 미리보기</h2>
+            <Link href={`/b/${DEMO_ID}`} className="note">보고서 전체 보기</Link>
+          </div>
+          <div className="score-card">
+            <p className="caption">지난 4주, AI 6곳 답변 {answered}번 중 {mentioned}번 이름이 나왔어요. 6곳 중 {reached}곳이 꺼냈어요.</p>
+            {changeText && <p className="change-line">{changeText}</p>}
+            {finding && <p className="finding">{finding}</p>}
+            <p className="meta-line">{gapWeek && <span>{gapWeek}</span>}<SourceLink href={genrankPage.entity(d.o.entity.slug)}>GenRank.com에서 {d.o.entity.name} 보기</SourceLink></p>
+          </div>
+          <ReportActions summary={summary} csv={gap ? gapCsv(gap) : null} csvName={`${d.o.entity.name}-연락할-사이트.csv`} llms={null} llmsNote={null} />
+        </section>
+      )}
 
       {d && (
         <section className="section" aria-labelledby="how">
@@ -75,7 +109,7 @@ export default async function Home() {
         <div className="two-col" style={{ marginTop: "1.25rem" }}>
           <div>
             <h3>검색해서 나오면</h3>
-            <p className="note">AI 6곳이 4주 동안 몇 번 꺼냈는지, 질문별 답변 원문, AI마다 인용한 사이트 종류, 같이 나온 브랜드, 공식 사이트 점검, 지금 할 일을 보여 드려요.</p>
+            <p className="note">이번 주 우리를 뺀 AI와 그 답이 읽은 사이트, 우리 대신 먼저 나온 곳, 지난주 대비 순위를 보여 드려요. 회의용 요약은 복사하고, 연락할 사이트 목록과 llms.txt 초안은 내려받아요. 저장해 두면 다음 주 첫 화면에서 바로 보여요.</p>
           </div>
           <div>
             <h3>검색해도 안 나오면</h3>
