@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { SearchBox } from "@/components/SearchBox";
 import { Problem } from "@/components/Problem";
 import { api, type CategoryListItem, type EntitySearchItem } from "@/lib/genrank";
@@ -16,6 +17,12 @@ function isMatch(e: EntitySearchItem, q: string, host: string | null) {
     const nn = norm(n);
     return nn.includes(nq) || (nn.length >= 2 && nq.includes(nn));
   });
+}
+
+function isSame(e: EntitySearchItem, q: string, host: string | null) {
+  if (host && e.website && normalizeHostSafe(e.website) === host) return true;
+  const nq = norm(q);
+  return [e.name, ...(e.aliases ?? [])].some((n) => norm(n) === nq);
 }
 
 function normalizeHostSafe(x: string) {
@@ -49,6 +56,11 @@ export default async function SearchPage({ searchParams }: Props) {
   const exact = entities.filter((e) => isMatch(e, query, matchHost));
   const similar = entities.filter((e) => !exact.includes(e));
   const siteParam = host ? `?site=${encodeURIComponent(host)}` : "";
+  if (!failed && !cq && query) {
+    const same = entities.filter((e) => isSame(e, query, matchHost));
+    const target = same.length === 1 ? same[0] : exact.length === 1 ? exact[0] : null;
+    if (target) redirect(`/b/${target.id}${looksLikeDomain(query) ? "" : siteParam}`);
+  }
 
   return (
     <>
@@ -57,7 +69,7 @@ export default async function SearchPage({ searchParams }: Props) {
 
       {query && !failed && (
         <section className="section" aria-labelledby="brands">
-          <h2 id="brands" style={{ marginBottom: "0.75rem" }}>{exact.length ? `찾은 이름 ${exact.length}개` : `지수에서 "${query}" 이름을 찾지 못했어요`}</h2>
+          <h2 id="brands" style={{ marginBottom: "0.75rem" }}>{exact.length ? `어느 것을 진단할까요? ${exact.length}개를 찾았어요` : `지수에서 "${query}" 이름을 찾지 못했어요`}</h2>
           {exact.length ? (
             <EntityList items={exact} />
           ) : (
@@ -94,7 +106,7 @@ export default async function SearchPage({ searchParams }: Props) {
             ))}
           </ul>
         ) : (
-          (cq || query) && !failed && <p className="note">맞는 분야를 찾지 못했어요. 더 넓은 말(예: 굿즈 대신 스포츠, 의류)로 찾아 주세요.</p>
+          cq && !failed && <p className="note">맞는 분야를 찾지 못했어요. 더 넓은 말(예: 굿즈 대신 스포츠, 의류)로 찾아 주세요.</p>
         )}
       </section>
     </>
