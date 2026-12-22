@@ -23,7 +23,7 @@ export function Tally({ models, caption, small = false, bare = false }: { models
             ))}
           </span>
           <span className="tally-count">
-            {m.trials === 0 ? "아직 묻지 않음" : `${m.trials}번 중 ${m.mentions}번`}
+            {m.trials === 0 ? "아직 묻지 않음" : m.mentions === 0 ? `${m.trials}번 물어 한 번도 안 나옴` : `${m.trials}번 물어 ${m.mentions}번 나옴`}
             {m.mentions > 0 && m.mean_rank ? `, 평균 ${Math.round(m.mean_rank * 10) / 10}번째` : ""}
           </span>
         </li>

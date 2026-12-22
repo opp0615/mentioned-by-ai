@@ -2,6 +2,8 @@ import Link from "next/link";
 import { SearchBox } from "@/components/SearchBox";
 import { Legend, Tally } from "@/components/Tally";
 import { api, type Overview } from "@/lib/genrank";
+import { panelOnly } from "@/lib/surfaces";
+import { josa } from "@/lib/josa";
 
 const EXAMPLES = ["맘스터치", "스타벅스", "캔바", "한샘", "준오헤어"];
 const DEMO_ID = "246b178b-9833-47b1-96ca-60ce0df8aa0e";
@@ -17,6 +19,16 @@ async function demo(): Promise<{ o: Overview; q: Overview["questions"][number] }
   } catch {
     return null;
   }
+}
+
+function contrast(q: Overview["questions"][number]) {
+  const rows = panelOnly(q.models).filter((m) => m.trials > 0);
+  if (rows.length < 2) return "";
+  const hi = rows.reduce((a, b) => (b.mentions > a.mentions ? b : a));
+  const lo = rows.reduce((a, b) => (b.mentions < a.mentions ? b : a));
+  if (hi.mentions === lo.mentions) return "";
+  const loText = lo.mentions === 0 ? "한 번도 꺼내지 않았고" : `${lo.mentions}번 꺼냈고`;
+  return `같은 질문인데 ${josa(lo.surface.label, "은", "는")} ${lo.trials}번 중 ${loText}, ${josa(hi.surface.label, "은", "는")} ${hi.trials}번 중 ${hi.mentions}번 꺼냈어요.`;
 }
 
 export default async function Home() {
@@ -46,7 +58,7 @@ export default async function Home() {
             <div className="question-title">
               <h3>&ldquo;{d.q.text}&rdquo;</h3>
               <p className="note">
-                {d.o.entity.name}의 실제 기록이에요. AI마다 같은 질문을 4주 동안 물었고, 같은 질문인데도 AI마다 결과가 달라요.
+                GenRank.com이 이 질문을 매주 한 번씩 AI 6곳에 똑같이 물었어요. 파란 칸은 그 주 답변에 {josa(d.o.entity.name, "이", "가")} 나왔다는 뜻이고, &lsquo;평균 5번째&rsquo;처럼 적힌 건 답변이 추천한 목록에서 몇 번째로 나왔는지예요. {contrast(d.q)}
               </p>
               <p className="note"><Link href={`/b/${DEMO_ID}`}>{d.o.entity.name} 진단 전체 보기</Link></p>
             </div>
