@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { SearchBox } from "@/components/SearchBox";
 import { Problem } from "@/components/Problem";
 import { api, type CategoryListItem, type EntitySearchItem } from "@/lib/genrank";
-import { normalizeHost } from "@/lib/sitecheck";
+import { checkSite, normalizeHost, type SiteCheck } from "@/lib/sitecheck";
+import { SiteChecks } from "@/components/SiteChecks";
 
 type Props = { searchParams: Promise<{ q?: string; cq?: string; site?: string }> };
 
@@ -41,6 +42,7 @@ export default async function SearchPage({ searchParams }: Props) {
   let entities: EntitySearchItem[] = [];
   let categories: CategoryListItem[] = [];
   let failed: unknown = null;
+  let byWord = false;
   try {
     if (query.length >= 2) {
       entities = looksLikeDomain(query) && host ? (await api.searchEntitiesByDomain(host)).entities : (await api.searchEntities(query)).entities;
@@ -48,6 +50,17 @@ export default async function SearchPage({ searchParams }: Props) {
     }
     const catQuery = (cq || (!looksLikeDomain(query) ? query : "")).trim();
     if (catQuery.length >= 2) categories = (await api.searchCategories(catQuery)).categories.filter((c) => c.questions > 0);
+    const words = catQuery.split(/[\s,/]+/).filter((w) => w.length >= 2);
+    if (cq && categories.length === 0 && words.length > 1) {
+      const seen = new Set<string>();
+      for (const w of words.slice(0, 4)) {
+        for (const c of (await api.searchCategories(w)).categories) {
+          if (c.questions > 0 && !seen.has(c.key)) { seen.add(c.key); categories.push(c); }
+        }
+      }
+      categories = categories.slice(0, 10);
+      byWord = categories.length > 0;
+    }
   } catch (e) {
     failed = e;
   }
@@ -61,8 +74,10 @@ export default async function SearchPage({ searchParams }: Props) {
     const target = same.length === 1 ? same[0] : exact.length === 1 ? exact[0] : null;
     if (target) redirect(`/b/${target.id}${looksLikeDomain(query) ? "" : siteParam}`);
   }
-  if (!failed && cq && categories.length === 1) redirect(`/c/${categories[0].key}${siteParam}`);
+  if (!failed && cq && !byWord && categories.length === 1) redirect(`/c/${categories[0].key}${siteParam}`);
   const notFound = Boolean(query) && !failed && exact.length === 0;
+  let siteCheck: SiteCheck | null = null;
+  if (notFound && host) siteCheck = await checkSite(host);
 
   return (
     <>
@@ -91,9 +106,21 @@ export default async function SearchPage({ searchParams }: Props) {
         </section>
       )}
 
+      {siteCheck && (
+        <section className="section" aria-labelledby="sitecheck">
+          <div className="section-head"><h2 id="sitecheck">우리 사이트 점검</h2><span className="note">{siteCheck.host}</span></div>
+          {siteCheck.error ? (
+            <p className="note">{siteCheck.error}</p>
+          ) : (
+            <SiteChecks site={{ host: siteCheck.host, blocked: siteCheck.blocked, sitemap: siteCheck.sitemap, llmsTxt: siteCheck.llmsTxt, robotsFound: siteCheck.robotsFound }} />
+          )}
+        </section>
+      )}
+
       {(cq || !notFound) && (
         <section className="section" aria-labelledby="cats">
           <h2 id="cats" style={{ marginBottom: "0.75rem" }}>{cq ? `"${cq}"에 맞는 분야를 골라 주세요` : "분야로 보기"}</h2>
+          {byWord && <p className="note">딱 맞는 분야가 없어서 단어별로 찾았어요. 우리 상품을 사는 사람이 AI에게 물을 법한 분야를 골라 주세요.</p>}
           {!notFound && (
             <form className="search" action="/search">
               <input type="hidden" name="q" value={query} />
