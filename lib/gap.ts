@@ -2,7 +2,7 @@ import "server-only";
 import { api, type Overview, type QuestionResults } from "./genrank";
 import { panelOnly } from "./surfaces";
 
-export type GapSite = { domain: string; answers: number; example: { url: string; title: string | null } };
+export type GapSite = { domain: string; answers: number; by: string[]; example: { url: string; title: string | null } };
 
 export type QuestionGap = {
   slug: string;
@@ -46,8 +46,10 @@ function readQuestion(r: QuestionResults, me: string, inclusion: number): Questi
     const first = [...resp.entities].sort((a, b) => a.rank - b.rank)[0];
     rivals.set(first.name, (rivals.get(first.name) ?? 0) + 1);
     for (const c of resp.citations) {
-      const cur = gap.get(c.domain) ?? { domain: c.domain, answers: 0, example: { url: c.url, title: c.title } };
+      const cur = gap.get(c.domain) ?? { domain: c.domain, answers: 0, by: [], example: { url: c.url, title: c.title } };
+      if (cur.by.includes(resp.surface.label)) continue;
       cur.answers += 1;
+      cur.by.push(resp.surface.label);
       gap.set(c.domain, cur);
     }
   }

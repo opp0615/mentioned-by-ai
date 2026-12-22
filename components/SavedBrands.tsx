@@ -1,24 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { readSaved, type SavedBrand } from "./SaveBrand";
+import { useEffect, useMemo, useState } from "react";
+import { parseSaved, useSavedRaw } from "./SaveBrand";
 
 type Brief = { id: string; name: string; change: string | null; week: string | null; reached: number } | { id: string; error: string };
 
 export function SavedBrands() {
-  const [saved, setSaved] = useState<SavedBrand[] | null>(null);
+  const raw = useSavedRaw();
+  const saved = useMemo(() => (raw === null ? null : parseSaved(raw)), [raw]);
   const [briefs, setBriefs] = useState<Record<string, Brief>>({});
   useEffect(() => {
-    const list = readSaved();
-    setSaved(list);
-    for (const b of list) {
+    for (const b of saved ?? []) {
       fetch(`/api/brief?id=${encodeURIComponent(b.id)}`)
         .then((r) => r.json())
         .then((j: Brief) => setBriefs((m) => ({ ...m, [b.id]: j })))
         .catch(() => setBriefs((m) => ({ ...m, [b.id]: { id: b.id, error: "불러오지 못했어요." } })));
     }
-  }, []);
+  }, [saved]);
   if (!saved || saved.length === 0) return null;
   return (
     <section className="section saved" aria-labelledby="saved">

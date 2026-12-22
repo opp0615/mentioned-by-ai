@@ -137,7 +137,7 @@ export default async function BrandPage({ params, searchParams }: Props) {
       <SaveBrand id={o.entity.id} name={name} />
       <ReportActions summary={summary} csv={csv} csvName={`${name}-연락할-사이트.csv`} llms={llms} llmsNote={llms ? (siteNow ? `${siteNow.host}에 llms.txt가 없어서 이 브랜드의 분야와 질문으로 초안을 만들어 드려요.` : "공식 사이트를 못 찾아 주소 칸을 비워 둔 초안이에요.") : null} />
 
-      {gap && finding && <GapReport gap={gap} finding={finding} week={gapWeek} />}
+      {gap && finding && <GapReport gap={gap} finding={finding} week={gapWeek} brand={o.entity.name} />}
 
       <section className="section" aria-labelledby="by-ai">
         <div className="section-head">

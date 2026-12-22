@@ -10,6 +10,8 @@ import { ReportActions } from "@/components/ReportActions";
 import { rankChange, rankChangeText, readGap } from "@/lib/gap";
 import { gapCsv, gapFinding, meetingSummary } from "@/lib/report";
 import { totalsBySurface } from "@/lib/insight";
+import { Quiz } from "@/components/Quiz";
+import { quizRounds } from "@/lib/quiz";
 
 const EXAMPLES = ["맘스터치", "스타벅스", "캔바", "한샘", "준오헤어"];
 const DEMO_ID = "246b178b-9833-47b1-96ca-60ce0df8aa0e";
@@ -38,7 +40,7 @@ function contrast(q: Overview["questions"][number]) {
 }
 
 export default async function Home() {
-  const d = await demo();
+  const [d, rounds] = await Promise.all([demo(), quizRounds().catch(() => [])]);
   const gap = d ? await readGap(d.o).catch(() => null) : null;
   const main = d ? [...d.o.categories].filter((c) => c.rank && c.level > 1 && c.mentions_4w > 0).sort((a, b) => b.mentions_4w - a.mentions_4w)[0] ?? null : null;
   const change = d ? rankChange(d.o, main?.key ?? null) : null;
@@ -55,9 +57,11 @@ export default async function Home() {
       <section className="hero">
         <h1>이번 주 AI는 우리 브랜드를 추천했을까요?</h1>
         <p className="lead">
-          월요일 주간 회의 전, 마케팅 담당자를 위한 AI 노출 보고서예요. ChatGPT, Claude, Gemini, 구글 AI 개요, 네이버 AI 브리핑, 네이버 AI탭 중 어디서 빠졌고, 우리 대신 누가 나왔고, 그 답이 어떤 사이트를 읽었는지 알려 드려요.
+          GenRank.com이 매주 ChatGPT, Claude, Gemini, 구글 AI 개요, 네이버 AI 브리핑, 네이버 AI탭에 같은 질문을 던진 기록이에요. 먼저 맞혀 보고, 우리 브랜드는 월요일 회의 전에 보고서로 받아 보세요.
         </p>
-        <SearchBox autoFocus />
+        <Quiz rounds={rounds} weekText={weekLabel(rounds[0]?.week)} />
+        <h2 className="search-label" id="own">우리 브랜드 이번 주 보고서 받기</h2>
+        <SearchBox />
         <ul className="examples" aria-label="예시로 해 보기">
           {EXAMPLES.map((x) => (
             <li key={x}><Link href={`/search?q=${encodeURIComponent(x)}`}>{x}</Link></li>

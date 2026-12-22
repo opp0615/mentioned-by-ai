@@ -1,13 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
 export const SAVED_KEY = "mentioned-by-ai:brands";
 export type SavedBrand = { id: string; name: string; savedAt: string };
 
-export function readSaved(): SavedBrand[] {
+const CHANGE_EVENT = "mentioned-by-ai:saved";
+
+function subscribe(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(CHANGE_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(CHANGE_EVENT, onChange);
+  };
+}
+
+export function useSavedRaw(): string | null {
+  return useSyncExternalStore(subscribe, () => localStorage.getItem(SAVED_KEY) ?? "[]", () => null);
+}
+
+export function parseSaved(raw: string | null): SavedBrand[] {
   try {
-    const v = JSON.parse(localStorage.getItem(SAVED_KEY) ?? "[]");
+    const v = JSON.parse(raw ?? "[]");
     return Array.isArray(v) ? v.filter((x) => x && typeof x.id === "string" && typeof x.name === "string") : [];
   } catch {
     return [];
@@ -15,13 +30,13 @@ export function readSaved(): SavedBrand[] {
 }
 
 export function SaveBrand({ id, name }: { id: string; name: string }) {
-  const [saved, setSaved] = useState(false);
-  useEffect(() => setSaved(readSaved().some((b) => b.id === id)), [id]);
+  const raw = useSavedRaw();
+  const saved = useMemo(() => parseSaved(raw).some((b) => b.id === id), [raw, id]);
   const toggle = () => {
-    const list = readSaved().filter((b) => b.id !== id);
+    const list = parseSaved(localStorage.getItem(SAVED_KEY)).filter((b) => b.id !== id);
     if (!saved) list.unshift({ id, name, savedAt: new Date().toISOString() });
     localStorage.setItem(SAVED_KEY, JSON.stringify(list.slice(0, 10)));
-    setSaved(!saved);
+    window.dispatchEvent(new Event(CHANGE_EVENT));
   };
   return (
     <div className="save-brand">

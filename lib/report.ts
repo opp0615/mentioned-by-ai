@@ -21,10 +21,10 @@ function cell(v: string | number): string {
 
 export function gapCsv(g: Gap): string | null {
   const rows = g.items.flatMap((q) =>
-    q.sites.map((s) => [q.text, q.missedBy.join(" / "), q.rival?.name ?? "", s.domain, s.answers, s.example.title ?? "", s.example.url, genrankPage.question(q.slug)]),
+    q.sites.map((s) => [q.text, q.missedBy.join(" / "), q.rival?.name ?? "", s.domain, s.by.join(" / "), s.example.title ?? "", s.example.url, genrankPage.question(q.slug)]),
   );
   if (rows.length === 0) return null;
-  const head = ["질문", "우리를 뺀 AI", "그 답에 먼저 나온 곳", "우리가 빠진 답만 인용한 사이트", "인용한 답변 수", "예시 글 제목", "예시 글 주소", "출처(GenRank.com)"];
+  const head = ["질문", "우리를 뺀 AI", "그 답에 먼저 나온 곳", "우리가 빠진 답만 인용한 사이트", "이 사이트를 인용한 AI", "예시 글 제목", "예시 글 주소", "출처(GenRank.com)"];
   return [head, ...rows].map((r) => r.map(cell).join(",")).join("\n");
 }
 

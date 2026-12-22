@@ -247,3 +247,37 @@ details.answers summary::-webkit-details-marker { display: none; }
   .tally li .cells { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 14px); gap: 2px; width: 100%; }
   .tally li .cells .cell { width: auto; aspect-ratio: 1; height: auto; border-radius: 2px; }
 }
+.quiz { background: var(--canvas); border: 1px solid var(--card-border); border-radius: 20px; padding: 24px; margin: 0 0 32px; max-width: 46rem; }
+.quiz-step { margin: 0 0 8px; color: var(--mute); font-size: 13px; }
+.quiz-q { font-size: 20px; line-height: 1.45; letter-spacing: -0.4px; color: var(--ink); margin: 0 0 16px; }
+.quiz-panel { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.quiz-chip { width: 100%; min-height: 56px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--input-border); background: var(--canvas); color: var(--ink); font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.quiz-chip .quiz-ai { font-weight: 700; }
+.quiz-chip.on { border: 2px solid var(--ink); padding: 9px 11px; background: var(--inset); }
+.quiz-chip.on .quiz-ai::before { content: "뺐다 "; color: var(--mute); font-weight: 500; font-size: 12px; }
+.quiz-chip:disabled { cursor: default; }
+.quiz-chip.right { background: var(--primary-pale); border-color: var(--accent-deep); }
+.quiz-chip.wrong { background: var(--warning-pale); border-color: var(--warning); }
+.quiz-truth { font-size: 13px; color: var(--body); line-height: 1.35; }
+.quiz-chip:focus-visible, .quiz-actions button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.quiz-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.quiz-actions .note { margin: 0; }
+.quiz-actions button { height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.quiz-actions button.ghost { background: transparent; color: var(--ink); }
+.quiz-score { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; color: var(--ink); margin: 0 0 8px; }
+.quiz-result p { margin: 0 0 12px; }
+.search-label { font-size: 17px; margin: 0 0 12px; color: var(--ink); }
+@media (max-width: 30rem) {
+  .quiz { padding: 20px 16px; border-radius: 16px; }
+  .quiz-q { font-size: 18px; }
+  .quiz-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quiz-actions button { width: 100%; }
+}
+.copy-draft { margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.copy-draft button { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ink); background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.copy-draft button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.copy-draft details { order: 2; }
+.copy-draft details[open] { flex-basis: 100%; }
+.copy-draft [role=status] { order: 3; flex-basis: 100%; }
+.copy-draft [role=status]:empty { display: none; }
+.copy-draft pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14px; background: var(--inset); border-radius: 12px; padding: 12px 14px; margin: 6px 0 0; }
