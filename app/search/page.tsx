@@ -86,15 +86,38 @@ export default async function SearchPage({ searchParams }: Props) {
 
       {notFound && (
         <section aria-labelledby="result" style={{ marginTop: "2.5rem" }}>
-          <h1 id="result" style={{ fontSize: "1.75rem" }}>{query}, AI 답변에서 아직 이름을 찾지 못했어요</h1>
-          <p className="lead measure">GenRank.com이 매주 AI 6곳에 묻는 질문의 답변에서 &ldquo;{query}&rdquo;{looksLikeDomain(query) ? " 사이트로 등록된 브랜드" : ""}가 한 번도 나오지 않았어요. 그래서 이 이름의 기록 대신, 같은 분야에서 AI가 누구를 꺼내는지와 우리 사이트가 AI에게 열려 있는지를 보여 드려요.</p>
+          <h1 id="result" style={{ fontSize: "1.75rem" }}>{query}, AI 답변에 아직 나오지 않아요</h1>
+          <p className="lead measure">GenRank.com이 매주 AI 6곳에 묻는 질문의 답변을 모두 뒤졌는데, &ldquo;{query}&rdquo;{looksLikeDomain(query) ? " 사이트의 브랜드" : ""}가 한 번도 나오지 않았어요. AI에게 물어도 아직 이 이름을 추천하지 않는다는 뜻이에요.</p>
+        </section>
+      )}
+
+      {siteCheck && (
+        <section className="section" aria-labelledby="sitecheck">
+          <div className="section-head"><h2 id="sitecheck">사이트는 AI가 읽을 수 있나요?</h2><span className="note">{siteCheck.host}</span></div>
+          {siteCheck.error ? (
+            <p className="note">{siteCheck.error}</p>
+          ) : (
+            <>
+              <SiteChecks site={{ host: siteCheck.host, blocked: siteCheck.blocked, sitemap: siteCheck.sitemap, llmsTxt: siteCheck.llmsTxt, robotsFound: siteCheck.robotsFound }} />
+              <p className="measure" style={{ marginTop: "1rem" }}>{siteCheck.blocked.length === 0 && siteCheck.sitemap ? "사이트 쪽은 막힌 곳이 없어요. 그러니 이름이 안 나오는 이유는 사이트 안이 아니라 밖에 있어요." : "AI가 사이트를 제대로 못 읽고 있을 수 있어요. 확인 필요 항목부터 고쳐 주세요. 다만 이것만으로 이름이 나오지는 않아요."}</p>
+            </>
+          )}
+        </section>
+      )}
+
+      {notFound && (
+        <section className="section" aria-labelledby="why">
+          <h2 id="why">이름이 나오는 브랜드와 무엇이 다른가요?</h2>
+          <p className="measure" style={{ marginTop: "0.75rem" }}>AI는 답을 만들 때 리뷰, 뉴스, 커뮤니티 글, 비교 글을 읽고, 그 글에 자주 나오는 이름을 꺼내요. 맘스터치나 스타벅스가 나오는 건 그 브랜드 사이트가 좋아서라기보다, AI가 읽는 남의 글에 그 이름이 많이 적혀 있어서예요.</p>
+          <p className="measure" style={{ marginTop: "0.75rem" }}>그래서 할 일은 우리 분야에서 AI가 어떤 사이트를 읽는지 알고, 그곳에 우리 이름이 오르게 하는 거예요. 분야를 알려 주시면 그 분야에서 AI가 꺼내는 브랜드와 AI가 읽은 사이트 목록을 보여 드려요.</p>
           <form className="search stack" action="/search" style={{ marginTop: "1.5rem" }}>
             <input type="hidden" name="q" value={query} />
-            <label htmlFor="cq">어떤 분야인가요?</label>
+            {host && <input type="hidden" name="site" value={host} />}
+            <label htmlFor="cq">우리 상품을 사려는 사람은 AI에게 어떤 분야를 물을까요?</label>
             <input id="cq" name="cq" defaultValue={cq} placeholder="예: 커피, 헬스장, 야구, 화장품" minLength={2} maxLength={100} required autoComplete="off" />
-            <label htmlFor="site">우리 사이트 주소 (있으면)</label>
-            <input id="site" name="site" defaultValue={host ?? ""} placeholder="example.com" maxLength={200} autoComplete="off" />
-            <button type="submit">이 분야로 진단하기</button>
+            {!host && <label htmlFor="site">우리 사이트 주소 (있으면)</label>}
+            {!host && <input id="site" name="site" placeholder="example.com" maxLength={200} autoComplete="off" />}
+            <button type="submit">이 분야 보기</button>
           </form>
         </section>
       )}
@@ -103,17 +126,6 @@ export default async function SearchPage({ searchParams }: Props) {
         <section className="section" aria-labelledby="brands">
           <h2 id="brands" style={{ marginBottom: "0.75rem" }}>{`어느 것을 진단할까요? ${exact.length}개를 찾았어요`}</h2>
           <EntityList items={exact} />
-        </section>
-      )}
-
-      {siteCheck && (
-        <section className="section" aria-labelledby="sitecheck">
-          <div className="section-head"><h2 id="sitecheck">우리 사이트 점검</h2><span className="note">{siteCheck.host}</span></div>
-          {siteCheck.error ? (
-            <p className="note">{siteCheck.error}</p>
-          ) : (
-            <SiteChecks site={{ host: siteCheck.host, blocked: siteCheck.blocked, sitemap: siteCheck.sitemap, llmsTxt: siteCheck.llmsTxt, robotsFound: siteCheck.robotsFound }} />
-          )}
         </section>
       )}
 

@@ -183,14 +183,15 @@ export default async function BrandPage({ params, searchParams }: Props) {
 
       <section className="section" aria-labelledby="site">
         <div className="section-head">
-          <h2 id="site">사이트 점검</h2>
+          <h2 id="site">{name} 사이트 점검</h2>
           {siteNow?.host && <p className="note">{siteNow.host}</p>}
         </div>
         {siteNow ? <SiteChecks site={siteNow} /> : <p>점검할 공식 사이트 주소를 찾지 못했어요. 아래에 주소를 넣어 주세요.</p>}
-        <form className="search" action={`/b/${o.entity.id}`} style={{ marginTop: "1.25rem" }}>
-          <label htmlFor="site-input" className="sr-only">점검할 사이트 주소</label>
-          <input id="site-input" name="site" defaultValue={overrideHost ?? ""} placeholder="다른 사이트 점검하기, 예: example.com" required autoComplete="off" />
-          <button type="submit">점검하기</button>
+        <h3 style={{ marginTop: "2rem", marginBottom: "0.6rem" }}>다른 브랜드나 사이트도 진단해 보세요</h3>
+        <form className="search" action="/search">
+          <label htmlFor="site-input" className="sr-only">진단할 브랜드 이름 또는 사이트 주소</label>
+          <input id="site-input" name="q" placeholder="브랜드 이름 또는 사이트 주소, 예: example.com" required autoComplete="off" />
+          <button type="submit">진단하기</button>
         </form>
         {overrideHost && !siteNow && <p className="note">이 주소에 연결하지 못했어요. 주소를 다시 확인해 주세요.</p>}
       </section>
