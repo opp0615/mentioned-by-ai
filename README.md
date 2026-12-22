@@ -62,3 +62,18 @@ npm run dev
 ## AI 도구 사용
 
 코드, 문구, 데이터 탐색 스크립트를 Claude Code(Claude Opus 5.5)로 작성했습니다. Claude Code가 데이터 탐색 결과로 낸 후보 중에서 사람이 아이디어와 방향을 골랐습니다.
+
+## 화면
+
+휴대폰(390px) 브랜드 진단 화면과 PC 분야 화면, 페이지마다 만드는 공유 그림입니다.
+
+<img src="docs/screens/brand-mobile.png" width="300" alt="휴대폰 브랜드 진단 화면"> <img src="docs/screens/category-desktop.png" width="520" alt="PC 분야 화면">
+
+<img src="docs/screens/og-category.png" width="520" alt="분야 페이지 공유 그림">
+
+## GenRank.com 연결과 갱신
+
+- 데이터를 보여 주는 곳마다 그 데이터가 나온 GenRank.com 페이지(브랜드 /ko-kr/e/, 질문 /ko-kr/q/, 분야 /ko-kr/c/)로 가는 링크를 답니다.
+- 데이터 옆에 측정 주(예: 2026년 12월 20일 주 측정)를 적습니다.
+- API 응답은 6시간 저장하고, 요청에 그 주의 측정 주(한국 시간 일요일)를 함께 실어 저장 키로 씁니다. 새 주가 시작되면 저장본을 쓰지 않고 새로 읽습니다.
+- 페이지마다 제목, 설명, 공유 그림(og:image)을 만들고, 느린 응답에는 불러오는 중 화면을 보여 줍니다.

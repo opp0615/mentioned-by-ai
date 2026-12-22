@@ -217,3 +217,7 @@ details.answers summary::-webkit-details-marker { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+.src-link { font-size: 0.8125rem; color: var(--mute); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.src-link:hover { color: var(--ink); }
+.meta-line { margin-top: 0.75rem; font-size: 0.875rem; color: var(--mute); display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }

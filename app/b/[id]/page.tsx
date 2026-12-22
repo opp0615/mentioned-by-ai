@@ -6,7 +6,8 @@ import { SiteChecks } from "@/components/SiteChecks";
 import { SourceBars } from "@/components/SourceBars";
 import { Legend, Tally } from "@/components/Tally";
 import { GENRANK_CRAWLER_KEYS } from "@/lib/bots";
-import { api, type Citations, type Overview } from "@/lib/genrank";
+import { api, genrankPage, weekLabel, type Citations, type Overview } from "@/lib/genrank";
+import { SourceLink } from "@/components/SourceLink";
 import { buildActions, sourceDiet, totalsBySurface, type SiteState } from "@/lib/insight";
 import { josa } from "@/lib/josa";
 import { checkSite, normalizeHost } from "@/lib/sitecheck";
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   try {
     const o = await api.overview(id);
-    return { title: `${o.entity.name} AI 추천 진단` };
+    return { title: `${o.entity.name} AI 추천 진단`, description: `ChatGPT, Claude, Gemini, 구글 AI 개요, 네이버 AI 브리핑, 네이버 AI탭이 ${josa(o.entity.name, "을", "를")} 몇 번 꺼냈는지, 무엇을 읽고 답했는지. 출처: GenRank.com` };
   } catch {
     return { title: "AI 추천 진단" };
   }
@@ -81,6 +82,7 @@ export default async function BrandPage({ params, searchParams }: Props) {
   const siteNow = await siteState(o, overrideHost);
   const actions = buildActions({ diet, totals, site: siteNow, categoryName: main?.name_ko ?? null });
   const name = o.entity.name;
+  const week = weekLabel(o.meta.week_start);
 
   const missing = totals.filter((t) => t.trials > 0 && t.mentions === 0);
 
@@ -94,6 +96,10 @@ export default async function BrandPage({ params, searchParams }: Props) {
       </ul>
       <h1>{name}</h1>
       {o.entity.description && <p className="lead measure">{o.entity.description}</p>}
+      <p className="meta-line">
+        {week && <span>{week}까지 반영</span>}
+        <SourceLink href={genrankPage.entity(o.entity.slug)}>GenRank.com에서 {name} 보기</SourceLink>
+      </p>
 
       <div className="score-card">
         <p className="caption">지난 4주, AI 6곳에 질문 {questions.length}개를 물은 결과</p>
@@ -129,7 +135,7 @@ export default async function BrandPage({ params, searchParams }: Props) {
       <section className="section" aria-labelledby="by-q">
         <div className="section-head">
           <h2 id="by-q">질문별로 보기</h2>
-          <p className="note">질문마다 AI 6곳 × 4주</p>
+          <p className="note">질문마다 AI 6곳 × 4주{week ? `, ${week}까지` : ""}</p>
         </div>
         <div className="qlist">
         {questions.map((q) => {
@@ -139,6 +145,7 @@ export default async function BrandPage({ params, searchParams }: Props) {
               <div className="question-title">
                 <h3>&ldquo;{q.text}&rdquo;</h3>
                 <p className="note">{hit === 0 ? "어느 AI도 꺼내지 않았어요" : `${hit}곳이 한 번 이상 꺼냈어요`}</p>
+                <SourceLink href={genrankPage.question(q.slug)}>GenRank.com에서 이 질문 보기</SourceLink>
               </div>
               <Tally models={q.models} caption={q.text} small bare />
               <div className="answers">
@@ -154,7 +161,7 @@ export default async function BrandPage({ params, searchParams }: Props) {
         <section className="section" aria-labelledby="reads">
           <div className="section-head">
             <h2 id="reads">AI가 인용한 곳</h2>
-            <p className="note">{main.name_ko} 질문, {citations?.week_start} 주</p>
+            <p className="note">{main.name_ko} 질문, {weekLabel(citations?.week_start)} <SourceLink href={genrankPage.category(main.key)}>GenRank.com에서 {main.name_ko} 보기</SourceLink></p>
           </div>
           <SourceBars diet={diet} />
           {o.sources.length > 0 && (

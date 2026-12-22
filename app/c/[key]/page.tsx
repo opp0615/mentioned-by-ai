@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Problem } from "@/components/Problem";
 import { SiteChecks } from "@/components/SiteChecks";
-import { api, type CategoryQuestions, type Citations, type Rankings } from "@/lib/genrank";
+import { api, genrankPage, weekLabel, type CategoryQuestions, type Citations, type Rankings } from "@/lib/genrank";
+import { SourceLink } from "@/components/SourceLink";
 import { buildActions, sourceDiet, type SiteState } from "@/lib/insight";
 import { checkSite, normalizeHost } from "@/lib/sitecheck";
 import { SourceBars } from "@/components/SourceBars";
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { key } = await params;
   try {
     const r = await api.rankings(key);
-    return { title: `${r.category.name_ko}: AI가 추천하는 곳과 읽는 곳` };
+    return { title: `${r.category.name_ko}: AI가 추천하는 곳과 읽는 곳`, description: `${r.category.name_ko} 질문에 AI 6곳이 가장 많이 꺼낸 곳은 ${r.rankings.slice(0, 3).map((x) => x.name).join(", ")}. AI가 읽은 사이트 종류와 할 일까지. 출처: GenRank.com` };
   } catch {
     return { title: "AI 추천 진단" };
   }
@@ -60,6 +61,10 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     <>
       <p className="crumb"><Link href="/">처음으로</Link></p>
       <h1>{name}</h1>
+      <p className="meta-line">
+        {weekLabel(rankings.week_start) && <span>{weekLabel(rankings.week_start)}</span>}
+        <SourceLink href={genrankPage.category(key)}>GenRank.com에서 {name} 순위 보기</SourceLink>
+      </p>
       <p className="lead measure">
         AI 답변에 아직 이름이 없다면, 먼저 이 분야에서 AI가 누구를 꺼내고 무엇을 읽는지 보세요. 우리 사이트 주소를 넣으면 AI에게 열려 있는지도 점검해 드려요.
       </p>
@@ -97,7 +102,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
               const n = monthlySearches(q);
               return (
                 <li key={q.slug}>
-                  &ldquo;{q.text}&rdquo;
+                  &ldquo;{q.text}&rdquo; <SourceLink href={genrankPage.question(q.slug)}>GenRank.com에서 보기</SourceLink>
                   {n && <><br /><span className="note">네이버 월 검색 약 {n.toLocaleString()}회</span></>}
                 </li>
               );
@@ -108,13 +113,14 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
       <section className="section" aria-labelledby="top">
         <div className="section-head"><h2 id="top">AI 답변에 많이 나오는 곳</h2></div>
-        <p className="note">{rankings.week_start} 주 기준, 이 분야 {rankings.total.toLocaleString()}곳 중 상위 10곳이에요.</p>
+        <p className="note">{weekLabel(rankings.week_start)} 기준, 이 분야 {rankings.total.toLocaleString()}곳 중 상위 10곳이에요.</p>
         <table className="rank-table">
           <tbody>
             {rankings.rankings.map((r) => (
               <tr key={r.id}>
                 <td>{r.rank}</td>
                 <td><Link href={`/b/${r.id}`}>{r.name}</Link></td>
+                <td style={{ textAlign: "right" }}><SourceLink href={genrankPage.entity(r.slug)}>GenRank.com</SourceLink></td>
               </tr>
             ))}
           </tbody>
@@ -124,7 +130,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       {diet && (
         <section className="section" aria-labelledby="reads">
           <div className="section-head"><h2 id="reads">AI별로 많이 인용한 사이트 종류</h2></div>
-          <p className="note">{citations?.week_start} 주에 이 분야 질문에 답한 내용이에요.</p>
+          <p className="note">{weekLabel(citations?.week_start)}, 이 분야 질문에 답한 내용이에요. <SourceLink href={genrankPage.category(key)}>GenRank.com에서 보기</SourceLink></p>
           <SourceBars diet={diet} />
           {citations && citations.domains.length > 0 && (
             <>

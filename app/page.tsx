@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { SearchBox } from "@/components/SearchBox";
 import { Legend, Tally } from "@/components/Tally";
-import { api, type Overview } from "@/lib/genrank";
+import { api, genrankPage, weekLabel, type Overview } from "@/lib/genrank";
+import { SourceLink } from "@/components/SourceLink";
 import { panelOnly } from "@/lib/surfaces";
 import { josa } from "@/lib/josa";
 
@@ -60,7 +61,7 @@ export default async function Home() {
               <p className="note">
                 GenRank.com이 이 질문을 매주 한 번씩 AI 6곳에 똑같이 물었어요. 초록 칸은 그 주 답변에 {josa(d.o.entity.name, "이", "가")} 나왔다는 뜻이고, &lsquo;평균 5번째&rsquo;처럼 적힌 건 답변이 추천한 목록에서 몇 번째로 나왔는지예요. {contrast(d.q)}
               </p>
-              <p className="note"><Link href={`/b/${DEMO_ID}`}>{d.o.entity.name} 진단 전체 보기</Link></p>
+              <p className="meta-line"><Link href={`/b/${DEMO_ID}`}>{d.o.entity.name} 진단 전체 보기</Link>{weekLabel(d.o.meta.week_start) && <span>{weekLabel(d.o.meta.week_start)}까지</span>}<SourceLink href={genrankPage.question(d.q.slug)}>GenRank.com에서 이 질문 보기</SourceLink></p>
             </div>
             <Tally models={d.q.models} caption={`${d.o.entity.name}, ${d.q.text}`} small bare />
           </div></div>

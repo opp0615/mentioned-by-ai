@@ -2,6 +2,27 @@ import "server-only";
 
 const BASE = "https://www.genrank.com/api/v2";
 const REVALIDATE_SECONDS = 6 * 60 * 60;
+const SITE = "https://www.genrank.com/ko-kr";
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
+export const genrankPage = {
+  entity: (slug: string) => `${SITE}/e/${encodeURIComponent(slug)}`,
+  question: (slug: string) => `${SITE}/q/${encodeURIComponent(slug)}`,
+  category: (key: string) => `${SITE}/c/${encodeURIComponent(key)}`,
+};
+
+export function measurementWeek(now = Date.now()): string {
+  const kst = new Date(now + KST_OFFSET_MS);
+  kst.setUTCDate(kst.getUTCDate() - kst.getUTCDay());
+  return kst.toISOString().slice(0, 10);
+}
+
+export function weekLabel(weekStart: string | null | undefined): string | null {
+  if (!weekStart) return null;
+  const [y, m, d] = weekStart.split("-").map(Number);
+  if (!y || !m || !d) return null;
+  return `${y}년 ${m}월 ${d}일 주 측정`;
+}
 
 export class GenRankError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -16,7 +37,7 @@ export async function genrank<T>(path: string, params: Record<string, string | n
   url.searchParams.set("language", "ko");
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== "") url.searchParams.set(k, String(v));
   const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${key}` },
+    headers: { Authorization: `Bearer ${key}`, "X-Measurement-Week": measurementWeek() },
     next: { revalidate: REVALIDATE_SECONDS },
   });
   if (!res.ok) {
