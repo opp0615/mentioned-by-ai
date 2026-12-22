@@ -98,6 +98,7 @@ h3 { font-size: 17px; line-height: 1.35; letter-spacing: -0.2px; margin: 0; font
 .search.compact input { height: 40px; font-size: 14px; font-weight: 500; padding: 0 14px; border-radius: 9999px; }
 .search.compact button { height: 40px; padding: 0 16px; font-size: 14px; }
 .search.stack { flex-direction: column; align-items: stretch; gap: 6px; }
+.search.stack input { flex: none; width: 100%; }
 .search.stack label { font-size: 14px; font-weight: 700; color: var(--ink); margin-top: 10px; }
 .search.stack button { margin-top: 14px; align-self: flex-start; }
 
@@ -203,6 +204,7 @@ details.answers summary::-webkit-details-marker { display: none; }
 @media (max-width: 30rem) {
   .page { padding: 0 16px 64px; }
   .search { flex-direction: column; }
+  .search input { flex: none; width: 100%; }
   .search button { width: 100%; }
   .tally, .actions, .checks, .list { padding: 4px 18px; }
   .score-card { padding: 20px 18px; }
