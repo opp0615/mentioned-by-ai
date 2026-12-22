@@ -60,7 +60,7 @@ async function safeGet(url: string, hops = 0): Promise<{ status: number; text: s
   const res = await fetch(u, {
     redirect: "manual",
     signal: AbortSignal.timeout(5000),
-    headers: { "User-Agent": "ai-chuchun-jindan/1.0 (site readiness check)" },
+    headers: { "User-Agent": "mentioned-by-ai/1.0 (site readiness check)" },
     cache: "no-store",
   });
   if (res.status >= 300 && res.status < 400 && res.headers.get("location") && hops < 3) {

@@ -2,7 +2,7 @@
 
 우리 브랜드를 AI가 추천해 주는지 보여 주는 웹 서비스입니다. ChatGPT, Claude, Gemini, 구글 AI 개요, 네이버 AI 브리핑, 네이버 AI탭에 매주 같은 질문을 던진 GenRank.com 데이터로 진단합니다.
 
-배포: https://ai-chuchun-jindan.vercel.app
+배포: https://mentioned-by-ai.vercel.app
 
 ## 써 보는 순서
 

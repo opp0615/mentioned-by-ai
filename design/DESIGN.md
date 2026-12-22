@@ -1,6 +1,6 @@
 ---
 version: alpha
-name: ai-chuchun-jindan-web
+name: mentioned-by-ai-web
 description: GenRank.com 데이터로 우리 브랜드가 AI 6곳 답변에 나오는지 진단하는 한국어 웹 서비스. 가벼운 시리즈 공통 디자인 시스템(Pretendard, pill 버튼, 숫자가 가장 큰 요소, 흰 카드와 hairline 행과 inset 블록, 해요체)을 웹 폭으로 넓혀 쓴다. 색은 omd mintlify에서 유도했다: 흰 캔버스, 거의 검정인 잉크와 pill CTA, 초록 한 가지는 '이름이 나온 답변' 칸에만 쓴다.
 
 colors:
